@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Surprise for Dhivya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Babel for Browser JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #fffdf0;
+        }
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 8s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer-bg {
+            background: linear-gradient(90deg, #fef3c7 25%, #fde68a 50%, #fef3c7 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite linear;
+        }
+    </style>
+
+    <!-- Import Map for Framer Motion and React -->
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.2.4",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.4/client",
+    "framer-motion": "https://esm.sh/framer-motion@12.34.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useCallback, useEffect, useRef } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { motion, AnimatePresence } from 'framer-motion';
+
+        // --- ASSETS ---
+        const DHIVYA_IMAGE = "https://i.pinimg.com/736x/4a/50/7f/4a507fea72c454486c40d22226c4413f.jpg";
+        const BOUQUET_IMAGE = "https://www.dpsainiflorist.com/wp-content/uploads/2024/05/DP900544.jpg";
+        const MY_IMAGE = "https://i.pinimg.com/736x/aa/6b/d9/aa6bd917985b61f35989604a9e74831f.jpg";
+        const AUDIO_URL = "https://cdn.pixabay.com/audio/2022/05/27/audio_1808f3030e.mp3";
+
+        // --- COMPONENTS ---
+
+        const IntroPage = ({ onNext }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <div className="flex flex-col items-center justify-center min-h-screen px-6 text-center py-20 bg-[#fffdf0]">
+                    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative w-full max-w-md">
+                        <motion.h2 animate={{ opacity: isOpen ? 0 : 1 }} className="text-3xl font-semibold text-amber-700 mb-12 font-romantic">
+                            A little message for you...
+                        </motion.h2>
+                        <div className="relative w-full h-64 cursor-pointer group" onClick={() => setIsOpen(true)}>
+                            <div className="absolute inset-0 bg-amber-100 rounded-lg shadow-xl z-10 border border-amber-200"></div>
+                            <motion.div
+                                initial={{ y: 0 }}
+                                animate={{ y: isOpen ? -260 : 0, zIndex: isOpen ? 30 : 0 }}
+                                transition={{ delay: isOpen ? 0.3 : 0, duration: 1, type: "spring" }}
+                                className="absolute inset-x-4 top-4 bg-white p-6 rounded shadow-2xl z-0 min-h-[320px] flex flex-col justify-between border border-amber-50"
+                            >
+                                <div className="space-y-4">
+                                    <p className="text-gray-700 text-sm md:text-base leading-relaxed text-left font-medium italic">
+                                        "I wanted to show you a bit of my creative side, but mostly, I built this because I remembered you liked a similar idea on Instagram. I thought it was something you’d truly enjoy, so I wanted to make a version just for you. Hope it makes your day a little brighter!"
+                                    </p>
+                                </div>
+                                <div className="border-t border-amber-50 pt-4 text-right">
+                                    <p className="text-amber-600 font-romantic text-2xl">- sheyam sundar</p>
+                                </div>
+                            </motion.div>
+                            <motion.div
+                                animate={{ rotateX: isOpen ? 180 : 0 }}
+                                className="absolute inset-x-0 top-0 h-32 bg-amber-400 rounded-t-lg shadow-inner z-20 flex items-center justify-center"
+                                style={{ transformOrigin: "top" }}
+                            >
+                                {!isOpen && <div className="text-white text-3xl">🌻</div>}
+                            </motion.div>
+                            {!isOpen && <div className="absolute -bottom-12 inset-x-0 text-amber-400 font-bold animate-bounce tracking-widest">CLICK TO OPEN ✉️</div>}
+                        </div>
+                        <motion.div animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 20 }} transition={{ delay: 1 }} className="mt-32">
+                            <button onClick={onNext} className="bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-12 rounded-full shadow-xl transition-all hover:scale-110 ring-4 ring-amber-100">
+                                See the Surprise ✨
+                            </button>
+                        </motion.div>
+                    </motion.div>
+                </div>
+            );
+        };
+
+        const LandingPage = ({ onYes }) => {
+            const [noPos, setNoPos] = useState({ x: 0, y: 0 });
+            const moveButton = useCallback(() => {
+                setNoPos({ x: (Math.random() - 0.5) * 400, y: (Math.random() - 0.5) * 400 });
+            }, []);
+
+            return (
+                <div className="flex flex-col items-center justify-center h-screen px-4 text-center bg-[#fffdf0]">
+                    <motion.h1 initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-4xl md:text-6xl font-romantic text-orange-600 mb-12 drop-shadow-sm">Hey Dhivya, want to see something cool?</motion.h1>
+                    <div className="flex gap-8 items-center relative h-32 w-full max-w-md justify-center">
+                        <button onClick={onYes} className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-12 rounded-full text-2xl transition-all shadow-lg hover:scale-110 active:scale-95 z-10">Yes</button>
+                        <motion.button 
+                            animate={{ x: noPos.x, y: noPos.y }} 
+                            onMouseEnter={moveButton}
+                            onClick={moveButton}
+                            className="bg-gray-200 text-gray-600 font-bold py-4 px-12 rounded-full text-2xl shadow-md border border-gray-300 absolute" 
+                            style={{ marginLeft: '120px' }}
+                        >No</motion.button>
+                    </div>
+                </div>
+            );
+        };
+
+        const HeartBlast = () => (
+            <div className="relative w-64 h-64 flex items-center justify-center">
+                <motion.div initial={{ scale: 1, color: '#f43f5e' }} animate={{ scale: [1, 1.2, 10], color: ['#f43f5e', '#f59e0b', '#fbbf24'], opacity: [1, 1, 0] }} transition={{ duration: 1.5 }} className="text-pink-500 z-10">
+                    <svg width="120" height="120" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </motion.div>
+                {[...Array(16)].map((_, i) => (
+                    <motion.div key={i} initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: Math.cos(i * 22.5 * Math.PI / 180) * 400, y: Math.sin(i * 22.5 * Math.PI / 180) * 400, opacity: [0, 1, 0], scale: [0, 1.5, 0.2] }} transition={{ duration: 1.2, delay: 0.6 }} className="absolute w-4 h-4 rounded-full bg-amber-400" />
+                ))}
+            </div>
+        );
+
+        const FlowerPage = ({ onNext }) => {
+            const [bouquetLoaded, setBouquetLoaded] = useState(false);
+            const [imgLoaded, setImgLoaded] = useState(false);
+            return (
+                <div className="flex flex-col items-center py-12 px-4 max-w-7xl mx-auto space-y-16 min-h-screen bg-[#fffdf0]">
+                    <h2 className="text-6xl md:text-8xl font-romantic text-amber-600 mb-4 text-center">Simply Radiant</h2>
+                    <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 items-center justify-center w-full">
+                        <motion.div initial={{ x: -50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="max-w-[360px] w-full relative">
+                            <motion.div whileHover={{ scale: 1.05 }} className="relative bg-white rounded-2xl shadow-2xl border-[12px] border-white aspect-[3/4] overflow-hidden flex items-center justify-center">
+                                <img src={DHIVYA_IMAGE} className={`w-full h-full object-cover transition-opacity duration-1000 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`} alt="Dhivya" onLoad={() => setImgLoaded(true)} />
+                                <div className="absolute top-4 right-4 text-5xl animate-spin-slow">🌻</div>
+                            </motion.div>
+                            <p className="font-romantic text-5xl text-amber-600 mt-10 text-center italic">"Always Glowing ✨"</p>
+                        </motion.div>
+                        <motion.div initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="max-w-[360px] w-full relative">
+                            <motion.div whileHover={{ scale: 1.05 }} className="relative bg-white rounded-2xl shadow-2xl border-[12px] border-white aspect-[3/4] overflow-hidden flex items-center justify-center">
+                                <img src={BOUQUET_IMAGE} className={`w-full h-full object-cover transition-opacity duration-700 ${bouquetLoaded ? 'opacity-100' : 'opacity-0'}`} alt="Bouquet" onLoad={() => setBouquetLoaded(true)} />
+                                {!bouquetLoaded && <div className="absolute inset-0 shimmer-bg"></div>}
+                            </motion.div>
+                            <p className="font-romantic text-5xl text-amber-600 mt-10 text-center italic">"Virtual Flowers 💐"</p>
+                        </motion.div>
+                    </div>
+                    <div className="py-16 text-center">
+                        <p className="text-amber-600 font-bold italic text-3xl animate-pulse mb-8 max-w-2xl px-4">"Like a sunflower, you always find the light and you don’t just find it, you are the light. ✨💝"</p>
+                        <button onClick={onNext} className="px-10 py-4 bg-amber-500 text-white font-bold rounded-full shadow-xl hover:scale-105 transition-transform">Final Note ✨</button>
+                    </div>
+                </div>
+            );
+        };
+
+        const ThankYouPage = () => {
+          return (
+            <div className="flex flex-col items-center justify-center min-h-screen px-6 bg-[#fffdf0] text-center py-20 relative overflow-hidden">
+              <motion.div initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1, type: 'spring' }} className="relative mb-12">
+                <motion.div animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.4, 0.2] }} transition={{ repeat: Infinity, duration: 5 }} className="absolute -inset-8 bg-amber-400 rounded-full blur-3xl"></motion.div>
+                <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full border-8 border-white shadow-2xl overflow-hidden z-10 bg-white">
+                  <img src={MY_IMAGE} className="w-full h-full object-cover" alt="Me" />
+                </div>
+                <div className="absolute -top-4 -right-4 text-5xl z-20">🌻</div>
+                <div className="absolute -bottom-4 -left-4 text-5xl z-20">✨</div>
+              </motion.div>
+              
+              <div className="max-w-3xl w-full space-y-8 z-10 flex flex-col items-center">
+                <h2 className="text-5xl md:text-7xl font-romantic text-amber-600 leading-tight">
+                  Thank you by sheyam <br /> sundar
+                </h2>
+                
+                <div className="space-y-4">
+                  <p className="text-2xl md:text-3xl text-amber-600 font-medium italic">
+                    "Building this for you was the highlight of my week."
+                  </p>
+                  <p className="text-gray-600 text-lg md:text-xl max-w-xl mx-auto leading-relaxed">
+                    I hope this little corner of the internet brought a giant smile to your face today. You deserve all the brightness in the world!
+                  </p>
+                </div>
+
+                <div className="pt-12">
+                  <p className="font-romantic text-4xl text-amber-500 flex items-center gap-2">
+                    Made with <span className="text-3xl">✨</span> for Dhivya
+                  </p>
+                </div>
+              </div>
+
+              {/* Background drifting sparkles */}
+              <div className="absolute inset-0 pointer-events-none z-0">
+                {[...Array(20)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ x: Math.random() * 100 + "%", y: "110%", opacity: 0 }}
+                    animate={{ y: "-10%", opacity: [0, 0.5, 0] }}
+                    transition={{ duration: 10 + Math.random() * 15, repeat: Infinity, delay: Math.random() * 10 }}
+                    className="absolute text-amber-300 text-2xl"
+                  >✦</motion.div>
+                ))}
+              </div>
+            </div>
+          );
+        };
+
+        const App = () => {
+            const [page, setPage] = useState('INTRO');
+            const [isPlaying, setIsPlaying] = useState(false);
+            const audioRef = useRef(null);
+
+            useEffect(() => {
+                audioRef.current = new Audio(AUDIO_URL);
+                audioRef.current.loop = true;
+                return () => { if(audioRef.current) audioRef.current.pause(); };
+            }, []);
+
+            const startMusic = () => {
+                if (audioRef.current && !isPlaying) {
+                    audioRef.current.play().catch(() => {});
+                    setIsPlaying(true);
+                }
+            };
+
+            const toggleMusic = () => {
+                if (!audioRef.current) return;
+                if (isPlaying) audioRef.current.pause();
+                else audioRef.current.play();
+                setIsPlaying(!isPlaying);
+            };
+
+            return (
+                <div className="min-h-screen">
+                    <button onClick={toggleMusic} className="fixed bottom-6 right-6 z-[100] w-14 h-14 bg-white/80 rounded-full shadow-2xl flex items-center justify-center text-2xl border border-amber-100">
+                        {isPlaying ? '🌻' : '🎵'}
+                    </button>
+                    <AnimatePresence mode="wait">
+                        {page === 'INTRO' && (
+                            <motion.div key="intro" exit={{ opacity: 0 }} className="h-screen w-full">
+                                <IntroPage onNext={() => { startMusic(); setPage('LANDING'); }} />
+                            </motion.div>
+                        )}
+                        {page === 'LANDING' && (
+                            <motion.div key="landing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-screen w-full">
+                                <LandingPage onYes={() => { startMusic(); setPage('BLASTING'); setTimeout(() => setPage('FLOWERS'), 2000); }} />
+                            </motion.div>
+                        )}
+                        {page === 'BLASTING' && (
+                            <motion.div key="blasting" className="h-screen w-full flex items-center justify-center bg-white" exit={{ opacity: 0 }}>
+                                <HeartBlast />
+                            </motion.div>
+                        )}
+                        {page === 'FLOWERS' && (
+                            <motion.div key="flowers" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
+                                <FlowerPage onNext={() => setPage('THANK_YOU')} />
+                            </motion.div>
+                        )}
+                        {page === 'THANK_YOU' && (
+                            <motion.div key="thank-you" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} className="w-full h-screen">
+                                <ThankYouPage />
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
